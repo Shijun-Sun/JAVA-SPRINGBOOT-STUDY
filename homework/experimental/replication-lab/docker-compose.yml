@@ -1,0 +1,57 @@
+# 主从复制实验环境：一主一从，GTID 复制，MySQL 8.4。
+# 端口避开已有的 mysql84（3306）：主库 3316，从库 3317。
+name: replication-lab
+services:
+  primary:
+    image: mysql:8.4
+    container_name: repl-primary
+    ports:
+      - "3316:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root123456
+      MYSQL_DATABASE: shop
+    command:
+      - --server-id=1
+      - --log-bin=mysql-bin
+      - --binlog-format=ROW
+      - --gtid-mode=ON
+      - --enforce-gtid-consistency=ON
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+    volumes:
+      - primary-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot123456"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  replica:
+    image: mysql:8.4
+    container_name: repl-replica
+    ports:
+      - "3317:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root123456
+    command:
+      - --server-id=2
+      - --log-bin=mysql-bin
+      - --relay-log=relay-bin
+      - --gtid-mode=ON
+      - --enforce-gtid-consistency=ON
+      # 注意：从库的只读开关不能写在这里。镜像首次启动要用 root 初始化库，带着 super_read_only 启动会被自己拦住。
+      # 只读由 scripts/setup-replication.sh 在复制建好之后用 SET PERSIST 打开（重启仍然有效）。
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+    volumes:
+      - replica-data:/var/lib/mysql
+    depends_on:
+      primary:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot123456"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+volumes:
+  primary-data:
+  replica-data:

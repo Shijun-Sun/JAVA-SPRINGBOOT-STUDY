@@ -9,3 +9,15 @@ product:
     allowed-images:
       - "image/png"
       - "image/jpeg"
+spring:
+  datasource:
+    # 生产数据源全部由外部环境变量注入，配置文件里不得出现真实地址、账号、密码。
+    url: ${PRODUCT_DB_URL}
+    username: ${PRODUCT_DB_USERNAME}
+    password: ${PRODUCT_DB_PASSWORD}
+    hikari:
+      # 每实例 20 条固定池（不设 minimum-idle，Hikari 默认与 maximum 相同，即固定大小，官方推荐）。
+      # 依据：MySQL max_connections 实测默认 151，按 3 个实例 × 20 = 60 留足余量给其它服务与运维连接。
+      # 起点公式 核数×2+有效磁盘数，最终要靠压测（M10）调整，这里不是标准答案。
+      maximum-pool-size: 20
+# prod 不配置 mybatis-plus log-impl：不输出 SQL，避免日志量暴涨和参数泄露。

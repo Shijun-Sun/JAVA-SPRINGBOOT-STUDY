@@ -1,13 +1,28 @@
 spring:
   application:
     name: product-service
-
+  datasource:
+    hikari:
+      pool-name: ProductPool
+      # 快速失败：池耗尽时请求最多等 3 秒再报错。默认 30 秒会让用户和上游线程一起干等（M02-07）。
+      connection-timeout: 3000
+      # 连接最长存活 29 分钟，必须小于 DB 侧 wait_timeout（本机 mysql84 实测 28800 秒）；
+      # 云 RDS / 代理 / 防火墙常把空闲上限调到几分钟，所以不依赖默认的 8 小时，也不超过 Hikari 默认的 30 分钟。
+      max-lifetime: 1740000
+      # 每 2 分钟给空闲连接发一次保活，必须小于 max-lifetime，防止连接被中间设备静默断开。
+      keepalive-time: 120000
+  flyway:
+    # 迁移脚本目录（默认值，显式写出）。schema 的唯一来源就是这里的脚本，不再手工建表。
+    locations: classpath:db/migration
+    # 保持默认 false：库里已有表却没有 flyway_schema_history 时拒绝迁移，不替你猜版本。
+    # 已有库（如 mall）接入时用 mvn flyway:baseline 一次性打基线，不靠这个开关长期放行。
+    baseline-on-migrate: false
+    validate-on-migrate: true
 # 公共配置：只放各环境通用的安全默认值
 product:
   name: "Product Service"
   pricing:
     currency: CNY
-
 management:
   endpoints:
     web:
@@ -16,7 +31,6 @@ management:
           - "conditions"
           - "beans"
           - "mappings"
-
 logging:
   pattern:
     level: "[%X{traceId:-}] %5p"

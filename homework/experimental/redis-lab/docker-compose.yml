@@ -1,0 +1,20 @@
+# Redis 学习环境：单机一个实例，M03 各章共用。
+# 容器名 redis-study（本机的 `redis` 容器是 Harbor 自带的 Valkey，不要动它）。
+name: redis-lab
+services:
+  redis:
+    image: redis:8.12
+    container_name: redis-study
+    ports:
+      - "6379:6379"
+    # 密码只用于本机实验。appendonly 先保持默认（关闭），第 04 章再专门讲持久化。
+    command: ["redis-server", "--requirepass", "redis123456"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "redis123456", "--no-auth-warning", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+volumes:
+  redis-data:

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>4.1.0</version>
+        <relativePath/>
+    </parent>
+    <groupId>com.study.lab</groupId>
+    <artifactId>persistence-lab</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <name>persistence-lab</name>
+    <description>实验：把 MyBatis-Plus 集成进 Spring Boot 4，对商品域 spu 表跑通 CRUD/分页/乐观锁（知识点实验，非正式交付）</description>
+    <properties>
+        <java.version>21</java.version>
+        <!-- MyBatis-Plus 版本，2026-09 官方安装页核实：3.5.13 起支持 Spring Boot 4 -->
+        <mybatis-plus.version>3.5.17</mybatis-plus.version>
+    </properties>
+    <dependencies>
+        <!-- Web：提供触发数据库操作的 HTTP 端点 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
+        </dependency>
+        <!-- MyBatis-Plus：Spring Boot 4 专用 starter（不能用 spring-boot3-starter） -->
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-spring-boot4-starter</artifactId>
+            <version>${mybatis-plus.version}</version>
+        </dependency>
+        <!-- 分页/SQL 解析：3.5.9 起 jsqlparser 解耦为独立依赖，用分页插件必须引 -->
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-jsqlparser</artifactId>
+            <version>${mybatis-plus.version}</version>
+        </dependency>
+        <!-- MySQL 驱动，版本由父 BOM 管理 -->
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+    </dependencies>
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

@@ -47,7 +47,7 @@ M02 已用 Docker 起好 MySQL 8.4，无需重复安装：
 ## 二、表结构与两套数据
 
 **表结构**直接复用正式交付的商品域三表（单一事实来源，不在 lab 里另造）：
-`../../delivered/product-service/docs/db/schema-category.sql` / `schema-spu.sql` / `schema-sku.sql`
+`../../delivered/product-service/src/main/resources/db/migration/V1__create_category.sql` / `V2__create_spu.sql` / `V3__create_sku.sql`
 （`category` 分类树、`spu` 商品、`sku` 库存单位；索引：`idx_parent_sort`、`idx_category_status_created`、`idx_spu_id`）
 
 **两套种子数据**（在 `seed/`，互斥，按练习需要切换；两者都会先 `TRUNCATE` 三张表）：
@@ -72,12 +72,13 @@ docker exec -i mysql84 mysql -uroot -proot123456 --default-character-set=utf8mb4
 - **只重灌数据**：再跑一次对应的 `seed-*.sql`（它们会先 `TRUNCATE`）。
 - **表结构也乱了，重建三张表**：按 `category → spu → sku` 顺序重跑 delivered 的 schema：
   ```bash
-  cd homework/delivered/product-service/docs/db
-  for f in schema-category.sql schema-spu.sql schema-sku.sql; do
+  cd homework/delivered/product-service/src/main/resources/db/migration
+  for f in V1__create_category.sql V2__create_spu.sql V3__create_sku.sql; do
     docker exec -i mysql84 mysql -uroot -proot123456 mall < "$f"
   done
   ```
   （schema 里是 `CREATE TABLE`，若表已存在需先 `DROP TABLE sku, spu, category;` 再建。）
+  > 注意：`mall` 库自 M02-10 起由 Flyway 管理，里面有 `flyway_schema_history`。上面的重建**只动业务表**，不要删这张历史表；重建后的表结构与迁移脚本完全相同，历史表仍然有效。
 
 ---
 

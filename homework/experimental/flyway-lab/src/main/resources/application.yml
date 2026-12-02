@@ -1,0 +1,19 @@
+spring:
+  application:
+    name: flyway-lab
+  datasource:
+    # 独立库 flyway_lab，不碰 mall。重置：见 README「重置」一节
+    url: jdbc:mysql://localhost:3306/flyway_lab?useSSL=false&allowPublicKeyRetrieval=true&characterEncoding=UTF-8
+    username: root
+    password: root123456
+  flyway:
+    enabled: true
+    # 迁移脚本位置，默认值，这里显式写出来
+    locations: classpath:db/migration
+    # 默认 false：库里已有表但没有 flyway_schema_history 时，Flyway 会拒绝迁移（保护你）。任务五会改它
+    baseline-on-migrate: false
+    # 默认 true：每次迁移前先校验已执行脚本的 checksum，被改过就拒绝启动。任务二会触发它
+    validate-on-migrate: true
+logging:
+  level:
+    org.flywaydb: INFO

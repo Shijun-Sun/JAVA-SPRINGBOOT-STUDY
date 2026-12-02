@@ -1,0 +1,21 @@
+server:
+  port: 8082                     # 避开 product-service(8080) 和 hikari-pool-lab(8081)
+
+spring:
+  application:
+    name: persistence-lab
+  datasource:
+    url: jdbc:mysql://localhost:3306/mall?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=UTF-8
+    username: root
+    password: root123456
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      pool-name: PersistLabPool
+      maximum-pool-size: 10      # 07 章的连接池参数在这里真正生效
+
+mybatis-plus:
+  configuration:
+    # 默认就是 true（category_id ↔ categoryId），这里显式写出来提醒
+    map-underscore-to-camel-case: true
+    # 把 MyBatis-Plus 生成/执行的 SQL 打到控制台，方便"看见"每条 SQL
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl

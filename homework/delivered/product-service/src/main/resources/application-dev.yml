@@ -9,3 +9,22 @@ product:
       - "image/png"
       - "image/jpeg"
       - "image/gif"
+spring:
+  datasource:
+    # 本机学习环境：直接连 Docker 里的 mysql84 / mall 库。账号密码仅限本机，生产绝不能这样写。
+    url: jdbc:mysql://localhost:3306/mall?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=UTF-8
+    username: root
+    password: root123456
+    hikari:
+      # 单实例本地开发：10 条足够。池大小起点是 核数×2+有效磁盘数（M02-07），本地并发远低于它；大了只会多占 MySQL 连接。
+      maximum-pool-size: 10
+      minimum-idle: 2
+      # 连接借出超过 10 秒还没归还就打印泄漏堆栈。本服务每次 SQL 毫秒级，10 秒已是明显异常。
+      leak-detection-threshold: 10000
+mybatis-plus:
+  configuration:
+    # 把 SQL 写进应用日志（走 slf4j，带 traceId）。只在 dev 开：日志量大，且参数里可能有敏感数据。
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+logging:
+  level:
+    com.study.mall.product.repository.mapper: DEBUG

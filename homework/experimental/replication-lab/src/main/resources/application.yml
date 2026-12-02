@@ -1,0 +1,19 @@
+server:
+  port: 8083                      # 避开 product-service(8080)、hikari-pool-lab(8081)、persistence-lab(8082)
+spring:
+  application:
+    name: replication-lab
+  datasource:
+    # 起点：只配了一个数据源，指向主库（容器 repl-primary，宿主机端口 3316）。
+    url: jdbc:mysql://localhost:3316/shop?useSSL=false&allowPublicKeyRetrieval=true&characterEncoding=UTF-8
+    username: root
+    password: root123456
+    hikari:
+      pool-name: PrimaryPool
+      maximum-pool-size: 5
+# 从库地址，起点代码里还没有任何地方用到它，作业任务三要你把它接进来。
+lab:
+  replica:
+    url: jdbc:mysql://localhost:3317/shop?useSSL=false&allowPublicKeyRetrieval=true&characterEncoding=UTF-8
+    username: root
+    password: root123456

@@ -1,11 +1,22 @@
-# 测试专用配置：覆盖 classpath 上的主 application.yml。
-# 提供完整的 product.* 配置，使 @SpringBootTest 在不指定 Profile 时
+# 测试专用配置：覆盖 classpath 上的主 application.yml（整体覆盖，不是合并），所以需要的配置要在这里写全。
+# 这里提供完整的 product.* 配置，使 @SpringBootTest 在不指定 Profile 时
 # 也能通过 ProductConfig 的绑定与校验（主配置的公共段本身不含 pagination/storage，
 # 这些字段只在 dev/prod Profile 中，测试不应依赖某个真实环境 Profile）。
 spring:
   application:
     name: product-service
-
+  datasource:
+    # 测试专用独立库，绝不是 mall：集成测试会清表，指到 mall 会误删开发数据。
+    # createDatabaseIfNotExist 让首次运行自动建库；依赖：本机 mysql84 容器必须在运行。
+    url: jdbc:mysql://localhost:3306/mall_product_test?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=UTF-8
+    username: root
+    password: root123456
+    hikari:
+      pool-name: ProductTestPool
+      maximum-pool-size: 10   # 并发创建 SKU 的测试同时起 8 个线程，池不能比它小
+      connection-timeout: 3000
+  flyway:
+    locations: classpath:db/migration
 product:
   name: "Product Service (test)"
   pricing:

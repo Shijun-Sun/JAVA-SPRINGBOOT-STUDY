@@ -1,0 +1,30 @@
+server:
+  port: 8081                     # 避开 product-service 的 8080
+
+spring:
+  application:
+    name: hikari-pool-lab
+  datasource:
+    url: jdbc:mysql://localhost:3306/mall?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=UTF-8
+    username: root
+    password: root123456
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      pool-name: LabHikariPool
+      # ↓↓↓ 实验起点：故意把池设小，方便复现"池耗尽 + 排队 + 超时"。任务里会让你调这两个值观察差异。
+      maximum-pool-size: 2
+      minimum-idle: 2            # = maximum-pool-size → 固定大小池
+      connection-timeout: 5000   # 借不到连接最多等 5s（默认 30s，这里调小方便快速看到超时）
+      max-lifetime: 1740000      # 29 分钟，比 MySQL 默认 wait_timeout 短
+      keepalive-time: 120000     # 2 分钟保活
+      # leak-detection-threshold: 2000   # 任务五要观察泄漏时再打开（默认 0=关闭）
+
+# 暴露连接池指标：/actuator/metrics/hikaricp.connections.* 、/actuator/health
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics
+  endpoint:
+    health:
+      show-details: always

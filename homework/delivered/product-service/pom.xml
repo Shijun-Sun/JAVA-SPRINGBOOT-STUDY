@@ -28,6 +28,12 @@
 	</scm>
 	<properties>
 		<java.version>21</java.version>
+		<!-- MyBatis-Plus：3.5.13 起提供 Spring Boot 4 专用 starter（M02-08 核实） -->
+		<mybatis-plus.version>3.5.17</mybatis-plus.version>
+		<!-- 仅供 mvn flyway:info / baseline / repair 使用的本地开发库，可用 -Ddb.url 等覆盖；应用运行时的数据源在 application-*.yml -->
+		<db.url>jdbc:mysql://localhost:3306/mall?useSSL=false&amp;allowPublicKeyRetrieval=true&amp;characterEncoding=UTF-8</db.url>
+		<db.user>root</db.user>
+		<db.password>root123456</db.password>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -43,6 +49,31 @@
 			<artifactId>spring-boot-starter-webmvc</artifactId>
 		</dependency>
 
+		<!-- 持久层：Boot 4 专用 starter（不能用 spring-boot3-starter）+ 分页所需的 jsqlparser（M02-08） -->
+		<dependency>
+			<groupId>com.baomidou</groupId>
+			<artifactId>mybatis-plus-spring-boot4-starter</artifactId>
+			<version>${mybatis-plus.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>com.baomidou</groupId>
+			<artifactId>mybatis-plus-jsqlparser</artifactId>
+			<version>${mybatis-plus.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>com.mysql</groupId>
+			<artifactId>mysql-connector-j</artifactId>
+			<scope>runtime</scope>
+		</dependency>
+		<!-- Schema 版本化迁移：Boot 4 的 Flyway 自动配置在专用 starter 里，MySQL 支持是独立模块（M02-09） -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-flyway</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.flywaydb</groupId>
+			<artifactId>flyway-mysql</artifactId>
+		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-test</artifactId>
@@ -61,6 +92,29 @@
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+			<!-- 命令行迁移工具：mvn flyway:info / validate / baseline / repair（不启动应用） -->
+			<plugin>
+				<groupId>org.flywaydb</groupId>
+				<artifactId>flyway-maven-plugin</artifactId>
+				<version>${flyway.version}</version>
+				<configuration>
+					<url>${db.url}</url>
+					<user>${db.user}</user>
+					<password>${db.password}</password>
+				</configuration>
+				<dependencies>
+					<dependency>
+						<groupId>org.flywaydb</groupId>
+						<artifactId>flyway-mysql</artifactId>
+						<version>${flyway.version}</version>
+					</dependency>
+					<dependency>
+						<groupId>com.mysql</groupId>
+						<artifactId>mysql-connector-j</artifactId>
+						<version>${mysql.version}</version>
+					</dependency>
+				</dependencies>
 			</plugin>
 		</plugins>
 	</build>
